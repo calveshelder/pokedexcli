@@ -2,6 +2,8 @@ package main
 
 type config struct {
 	command		map[string]cliCommand 	
+	nextUrl		*string
+	prevUrl		*string
 }
 
 func getCommands() map[string]cliCommand {
@@ -20,6 +22,11 @@ func getCommands() map[string]cliCommand {
 			name:		"map",
 			description:	"get the location areas",
 			callback:	commandMap,
+		},
+		"mapb": {
+			name:		"mapb",
+			description:	"get the previous location areas",
+			callback:	commandMapB,
 		},
 	}
 }
