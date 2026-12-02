@@ -62,24 +62,45 @@ func commandMap(conf *config) error {
 
 func commandMapB(conf *config) error {
 	//res, err := http.Get("https://pokeapi.co/api/v2/location-area/{id or name}/")
-	res, err := http.Get("https://pokeapi.co/api/v2/location-area")
+	url := "https://pokeapi.co/api/v2/location-area"
+	if conf.prevUrl != nil {
+		url = *conf.prevUrl
+	}
+
+	res, err := http.Get(url)
 	if err != nil {
 		log.Fatal(err)
 	}
+
 	body, err := io.ReadAll(res.Body)
 	res.Body.Close()
+
 	if res.StatusCode > 299 {
 		log.Fatalf("Response failed with status code: %d and \nbody: %s\n", res.StatusCode, body)
 	}
+
 	if err != nil {
 		log.Fatal(err)
 	}
+
 	locationsResp := RespShallowLocations{}
+
 	err = json.Unmarshal(body, &locationsResp)
 	if err != nil {
 		fmt.Println(err)
 	}
-	fmt.Println(locationsResp)
+
+	conf.nextUrl = locationsResp.Next
+	conf.prevUrl = locationsResp.Previous
+
+	for _, loc := range locationsResp.Results {
+		fmt.Println(loc.Name)
+	}
+
+	if conf.prevUrl == nil {
+		fmt.Println("you're on the first page")
+	}
+
 	return err
 }
 
